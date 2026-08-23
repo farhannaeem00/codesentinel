@@ -42,14 +42,18 @@ export default function Scan() {
     setLoading(true);
     try {
       const { data } = await api.post('/scans', {
-        repoUrl: repoUrl.trim()
+        repo_url: repoUrl.trim()
       });
 
-      const scanId = data.scanId || data._id || data.data?._id;
+      const scanId = data.scan_id || data._id || data.data?._id;
+      if (!scanId) throw new Error('Scan started but no scan ID was returned');
       toast.success('Scan started!');
-      navigate(`/scan/${scanId}`);
+      navigate(`/report/${scanId}`);
     } catch (err) {
-      const msg = err.response?.data?.message || 'Failed to start scan';
+      const detail = err.response?.data?.detail;
+      const msg = Array.isArray(detail)
+        ? detail.map(item => item.msg || 'Invalid request').join(', ')
+        : detail || err.response?.data?.message || err.message || 'Failed to start scan';
       setError(msg);
       toast.error(msg);
     } finally {
