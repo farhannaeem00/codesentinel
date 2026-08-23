@@ -89,7 +89,7 @@ export default function Dashboard() {
     if (!window.confirm('Delete this scan?')) return;
     try {
       await api.delete(`/scans/${id}`);
-      setScans(prev => prev.filter(s => s._id !== id));
+      setScans(prev => prev.filter(s => s.id !== id));
       toast.success('Scan deleted');
     } catch {
       toast.error('Failed to delete scan');
@@ -319,8 +319,8 @@ export default function Dashboard() {
               const repoName  = repoUrl.replace('https://github.com/', '');
 
               return (
-                <div key={scan._id}
-                  onClick={() => isDone && navigate(`/report/${scan._id}`)}
+                <div key={scan.id}
+                  onClick={() => isDone && navigate(`/report/${scan.id}`)}
                   className={`group relative bg-[#0d0d18] border border-white/6
                              rounded-2xl p-4 sm:p-5 flex items-center gap-4
                              transition-all duration-200 overflow-hidden
@@ -404,7 +404,7 @@ export default function Dashboard() {
                       <ExternalLink size={14} />
                     </a>
 
-                    <button onClick={(e) => handleDelete(scan._id, e)}
+                    <button onClick={(e) => handleDelete(scan.id, e)}
                       className="p-1.5 rounded-lg text-slate-700 hover:text-red-400
                                  hover:bg-red-400/8 transition-all duration-200
                                  opacity-0 group-hover:opacity-100">
