@@ -29,9 +29,9 @@ const ScoreRing = ({ score }) => {
   const radius       = 54;
   const circumference = 2 * Math.PI * radius;
   const offset       = circumference - (animated / 100) * circumference;
-  const color        = score >= 70 ? '#ef4444' : score >= 40 ? '#f59e0b' : '#22c55e';
-  const label        = score >= 70 ? 'High Risk' : score >= 40 ? 'Medium Risk' : 'Low Risk';
-  const glowColor    = score >= 70 ? 'rgba(239,68,68,0.3)' : score >= 40 ? 'rgba(245,158,11,0.3)' : 'rgba(34,197,94,0.3)';
+  const color        = score < 40 ? '#ef4444' : score < 60 ? '#f59e0b' : score < 80 ? '#f59e0b' : '#22c55e';
+  const label        = score < 40 ? 'Critical Risk' : score < 60 ? 'High Risk' : score < 80 ? 'Medium Risk' : 'Low Risk';
+  const glowColor    = score < 40 ? 'rgba(239,68,68,0.3)' : score < 80 ? 'rgba(245,158,11,0.3)' : 'rgba(34,197,94,0.3)';
 
   return (
     <div className="flex flex-col items-center">
@@ -53,7 +53,7 @@ const ScoreRing = ({ score }) => {
       </div>
       <div className="mt-3 flex items-center gap-1.5 px-4 py-1.5 rounded-full border text-xs font-semibold"
         style={{ background: `${color}15`, borderColor: `${color}30`, color }}>
-        {score >= 70 ? <AlertTriangle size={11} /> : score >= 40 ? <AlertCircle size={11} /> : <CheckCircle size={11} />}
+        {score < 40 ? <AlertTriangle size={11} /> : score < 80 ? <AlertCircle size={11} /> : <CheckCircle size={11} />}
         {label}
       </div>
     </div>

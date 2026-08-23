@@ -13,16 +13,22 @@ import toast from 'react-hot-toast';
 // ── Security Score Badge ──────────────────────────────
 const ScoreBadge = ({ score }) => {
   if (score === undefined || score === null) return null;
-  if (score >= 70) return (
+  if (score < 40) return (
     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/20">
       <div className="w-1.5 h-1.5 rounded-full bg-red-400" />
-      <span className="text-xs font-semibold text-red-400">High Risk · {score}</span>
+      <span className="text-xs font-semibold text-red-400">Critical Risk · {score}</span>
     </div>
   );
-  if (score >= 40) return (
+  if (score < 60) return (
     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20">
       <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-      <span className="text-xs font-semibold text-amber-400">Medium · {score}</span>
+      <span className="text-xs font-semibold text-amber-400">High Risk · {score}</span>
+    </div>
+  );
+  if (score < 80) return (
+    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20">
+      <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+      <span className="text-xs font-semibold text-amber-400">Medium Risk · {score}</span>
     </div>
   );
   return (
@@ -104,14 +110,14 @@ export default function Dashboard() {
     .sort((a, b) => {
       if (sortBy === 'newest')    return new Date(b.created_at) - new Date(a.created_at);
       if (sortBy === 'oldest')    return new Date(a.created_at) - new Date(b.created_at);
-      if (sortBy === 'risk-high') return (b.overall_score || 0) - (a.overall_score || 0);
-      if (sortBy === 'risk-low')  return (a.overall_score || 0) - (b.overall_score || 0);
+      if (sortBy === 'risk-high') return (a.overall_score ?? 101) - (b.overall_score ?? 101);
+      if (sortBy === 'risk-low')  return (b.overall_score ?? -1) - (a.overall_score ?? -1);
       return 0;
     });
 
   const total     = scans.length;
   const completed = scans.filter(s => s.status === 'done' || s.status === 'completed').length;
-  const highRisk  = scans.filter(s => (s.overall_score || 0) >= 70).length;
+  const highRisk  = scans.filter(s => s.overall_score !== null && s.overall_score < 60).length;
   const avgScore  = completed
     ? Math.round(scans.filter(s => s.status === 'done' || s.status === 'completed')
         .reduce((a, s) => a + (s.overall_score || 0), 0) / completed)

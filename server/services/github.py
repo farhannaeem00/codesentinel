@@ -2,6 +2,7 @@ import httpx
 import os
 import base64
 import asyncio
+from urllib.parse import quote
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -53,12 +54,16 @@ async def fetch_repo_data(repo_url: str) -> dict:
         repo_info = repo_res.json()
 
         # Fetch file tree
+        branch = quote(repo_info.get("default_branch") or "HEAD", safe="")
         tree_res = await client.get(
-            f"https://api.github.com/repos/{owner}/{repo}/git/trees/HEAD?recursive=1",
+            f"https://api.github.com/repos/{owner}/{repo}/git/trees/{branch}?recursive=1",
             headers=HEADERS,
         )
         if tree_res.status_code != 200:
-            raise ValueError("Failed to fetch repository file tree")
+            raise ValueError(
+                f"Failed to fetch repository file tree from GitHub "
+                f"(HTTP {tree_res.status_code})"
+            )
 
         tree_data = tree_res.json()
         all_items = tree_data.get("tree", [])
