@@ -1,6 +1,7 @@
 import httpx
 import os
 import base64
+import asyncio
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -70,26 +71,35 @@ async def fetch_repo_data(repo_url: str) -> dict:
             and item.get("size", 0) < 100000  # skip huge files
         ][:MAX_FILES]
 
-        # Fetch file contents
-        files = []
-        for item in file_items:
-            try:
-                content_res = await client.get(
-                    f"https://api.github.com/repos/{owner}/{repo}/contents/{item['path']}",
-                    headers=HEADERS,
-                )
-                if content_res.status_code == 200:
-                    content_data = content_res.json()
-                    raw = content_data.get("content", "")
-                    if raw:
-                        decoded = base64.b64decode(raw).decode("utf-8", errors="ignore")
-                        files.append({
-                            "path":    item["path"],
-                            "content": decoded[:MAX_CONTENT],
-                            "size":    item.get("size", 0),
-                        })
-            except Exception:
-                continue
+        semaphore = asyncio.Semaphore(10)
+
+        async def fetch_file(item):
+            async with semaphore:
+                try:
+                    content_res = await client.get(
+                        f"https://api.github.com/repos/{owner}/{repo}/contents/{item['path']}",
+                        headers=HEADERS,
+                    )
+                    if content_res.status_code == 200:
+                        content_data = content_res.json()
+                        raw = content_data.get("content", "")
+                        if raw:
+                            decoded = base64.b64decode(raw).decode("utf-8", errors="ignore")
+                            return {
+                                "path":    item["path"],
+                                "content": decoded[:MAX_CONTENT],
+                                "size":    item.get("size", 0),
+                            }
+                except Exception:
+                    return None
+            return None
+
+        files = [
+            file for file in await asyncio.gather(
+                *(fetch_file(item) for item in file_items)
+            )
+            if file is not None
+        ]
 
         return {
             "repo_info": {

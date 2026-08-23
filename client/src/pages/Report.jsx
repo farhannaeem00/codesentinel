@@ -235,6 +235,18 @@ export default function ScanResult() {
     </div>
   );
 
+  if (data?.status === 'error') return (
+    <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center px-6">
+      <div className="text-center max-w-sm">
+        <h2 className="text-2xl font-bold text-white mb-2">Scan failed</h2>
+        <p className="text-slate-400 text-sm mb-6">{data.error_message || 'The scan could not be completed.'}</p>
+        <button onClick={() => navigate('/dashboard')} className="text-sm text-violet-400 hover:text-violet-300">
+          Back to dashboard
+        </button>
+      </div>
+    </div>
+  );
+
   const isScanning = data?.status === 'scanning' || data?.status === 'pending';
 
   if (isScanning) return (
@@ -283,14 +295,18 @@ export default function ScanResult() {
     </div>
   );
 
-  const vulns     = data?.vulnerabilities || data?.issues || [];
+  const fileVulnerabilities = data?.files?.flatMap(file => file.issues || []) || [];
+  const vulns     = fileVulnerabilities.length > 0
+    ? fileVulnerabilities
+    : data?.vulnerabilities || data?.issues || [];
   const critical  = vulns.filter(v => (v.severity || '').toLowerCase() === 'critical');
   const high      = vulns.filter(v => (v.severity || '').toLowerCase() === 'high');
   const medium    = vulns.filter(v => (v.severity || '').toLowerCase() === 'medium');
   const low       = vulns.filter(v => ['low', 'info'].includes((v.severity || '').toLowerCase()));
-  const score     = data?.securityScore || data?.riskScore || 0;
+  const score     = data?.overall_score || 0;
   const repoUrl   = data?.repoUrl || data?.repo_url || '';
-  const repoName  = repoUrl.replace('https://github.com/', '');
+  const repoName  = data?.repo_name || repoUrl.replace('https://github.com/', '');
+  const createdDate = new Date(data?.created_at);
 
   const tabs = [
     { id: 'vulnerabilities', label: 'Vulnerabilities', count: vulns.length },
@@ -303,7 +319,7 @@ export default function ScanResult() {
     { label: 'High',         value: high.length, icon: <AlertTriangle size={16} />, color: 'from-orange-500/12 border-orange-500/15', text: 'text-orange-400' },
     { label: 'Medium',       value: medium.length, icon: <AlertCircle size={16} />, color: 'from-amber-500/12 border-amber-500/15', text: 'text-amber-400' },
     { label: 'Low / Info',   value: low.length, icon: <AlertCircle size={16} />, color: 'from-blue-500/12 border-blue-500/15', text: 'text-blue-400' },
-    { label: 'Files Scanned', value: data?.filesScanned || '—', icon: <FileText size={16} />, color: 'from-emerald-500/12 border-emerald-500/15', text: 'text-emerald-400' },
+    { label: 'Files Scanned', value: data?.total_files || '—', icon: <FileText size={16} />, color: 'from-emerald-500/12 border-emerald-500/15', text: 'text-emerald-400' },
   ];
 
   return (
@@ -357,7 +373,7 @@ export default function ScanResult() {
               {repoName}
             </h2>
             <p className="text-xs text-slate-500 mb-6">
-              {new Date(data?.createdAt).toLocaleDateString('en-US', {
+              {Number.isNaN(createdDate.getTime()) ? 'Date unavailable' : createdDate.toLocaleDateString('en-US', {
                 month: 'long', day: 'numeric', year: 'numeric'
               })}
             </p>

@@ -135,6 +135,7 @@ def get_scans(current_user: dict):
                 "risk_level":     s.get("risk_level", ""),
                 "total_issues":   s.get("total_issues", 0),
                 "critical_count": s.get("critical_count", 0),
+                "total_files":    s.get("total_files", 0),
                 "created_at":     str(s.get("created_at", "")),
             }
             for s in scans

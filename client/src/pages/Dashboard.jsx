@@ -35,6 +35,7 @@ const ScoreBadge = ({ score }) => {
 
 const formatDate = (dateStr) => {
   const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return 'Date unavailable';
   const now   = new Date();
   const diff  = Math.floor((now - date) / 1000);
   if (diff < 60)    return 'Just now';
@@ -67,7 +68,7 @@ export default function Dashboard() {
   useEffect(() => { fetchScans(); }, []);
 
   useEffect(() => {
-    const hasScanning = scans.some(s => s.status === 'scanning');
+    const hasScanning = scans.some(s => ['scanning', 'pending'].includes(s.status));
     if (!hasScanning) return;
     const interval = setInterval(fetchScans, 5000);
     return () => clearInterval(interval);
@@ -101,19 +102,19 @@ export default function Dashboard() {
   const filtered = scans
     .filter(s => (s.repoUrl || s.repo_url || '').toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => {
-      if (sortBy === 'newest')    return new Date(b.createdAt) - new Date(a.createdAt);
-      if (sortBy === 'oldest')    return new Date(a.createdAt) - new Date(b.createdAt);
-      if (sortBy === 'risk-high') return (b.securityScore || b.riskScore || 0) - (a.securityScore || a.riskScore || 0);
-      if (sortBy === 'risk-low')  return (a.securityScore || a.riskScore || 0) - (b.securityScore || b.riskScore || 0);
+      if (sortBy === 'newest')    return new Date(b.created_at) - new Date(a.created_at);
+      if (sortBy === 'oldest')    return new Date(a.created_at) - new Date(b.created_at);
+      if (sortBy === 'risk-high') return (b.overall_score || 0) - (a.overall_score || 0);
+      if (sortBy === 'risk-low')  return (a.overall_score || 0) - (b.overall_score || 0);
       return 0;
     });
 
   const total     = scans.length;
   const completed = scans.filter(s => s.status === 'done' || s.status === 'completed').length;
-  const highRisk  = scans.filter(s => (s.securityScore || s.riskScore || 0) >= 70).length;
+  const highRisk  = scans.filter(s => (s.overall_score || 0) >= 70).length;
   const avgScore  = completed
     ? Math.round(scans.filter(s => s.status === 'done' || s.status === 'completed')
-        .reduce((a, s) => a + (s.securityScore || s.riskScore || 0), 0) / completed)
+        .reduce((a, s) => a + (s.overall_score || 0), 0) / completed)
     : 0;
 
   const statCards = [
@@ -312,19 +313,20 @@ export default function Dashboard() {
           <div className="flex flex-col gap-3">
             {filtered.map(scan => {
               const repoUrl   = scan.repoUrl || scan.repo_url || '';
-              const score     = scan.securityScore || scan.riskScore;
+              const score     = scan.overall_score;
               const status    = scan.status;
               const isDone    = status === 'done' || status === 'completed';
               const isScanning = status === 'scanning' || status === 'pending';
+              const isError   = status === 'error';
               const repoName  = repoUrl.replace('https://github.com/', '');
 
               return (
                 <div key={scan.id}
-                  onClick={() => isDone && navigate(`/report/${scan.id}`)}
+                  onClick={() => (isDone || isError) && navigate(`/report/${scan.id}`)}
                   className={`group relative bg-[#0d0d18] border border-white/6
                              rounded-2xl p-4 sm:p-5 flex items-center gap-4
                              transition-all duration-200 overflow-hidden
-                             ${isDone
+                             ${isDone || isError
                                ? 'hover:border-violet-500/30 hover:bg-[#0f0f1f] cursor-pointer hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/30'
                                : 'cursor-default'
                              }`}>
@@ -348,12 +350,12 @@ export default function Dashboard() {
                     <div className="flex items-center gap-3 text-xs text-slate-500">
                       <span className="flex items-center gap-1">
                         <Clock size={10} />
-                        {formatDate(scan.createdAt)}
+                        {formatDate(scan.created_at)}
                       </span>
-                      {isDone && scan.filesScanned && (
+                      {isDone && scan.total_files && (
                         <>
                           <span className="w-1 h-1 rounded-full bg-slate-700" />
-                          <span>{scan.filesScanned} files</span>
+                          <span>{scan.total_files} files</span>
                         </>
                       )}
                       {isDone && (
@@ -369,6 +371,12 @@ export default function Dashboard() {
                             <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse" />
                             Scanning...
                           </span>
+                        </>
+                      )}
+                      {isError && (
+                        <>
+                          <span className="w-1 h-1 rounded-full bg-slate-700" />
+                          <span className="text-red-400">Scan failed</span>
                         </>
                       )}
                     </div>
@@ -393,6 +401,12 @@ export default function Dashboard() {
                                       group-hover:text-violet-400 transition-colors duration-200">
                         View report
                         <ChevronRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                      </div>
+                    )}
+                    {isError && (
+                      <div className="hidden sm:flex items-center gap-1 text-xs text-red-400">
+                        View details
+                        <ChevronRight size={13} />
                       </div>
                     )}
 
