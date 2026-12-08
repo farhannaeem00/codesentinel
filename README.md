@@ -2,16 +2,16 @@
 
 ## AI-Powered Code Security & Vulnerability Scanner
 
-[![Status Badge](https://img.shields.io/badge/Status-Production%20Ready-brightgreen?style=for-the-badge)](https://github.com/farhannaeem00/codesentinel)
+[![Status Badge](https://img.shields.io/badge/Status-Active%20Development-blue?style=for-the-badge)](https://github.com/farhannaeem00/codesentinel)
 [![Version Badge](https://img.shields.io/badge/Version-1.0.0-blue?style=for-the-badge)](https://github.com/farhannaeem00/codesentinel/releases)
 [![License Badge](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![Open Source Badge](https://img.shields.io/badge/Open%20Source-Yes-success?style=for-the-badge)](https://github.com/farhannaeem00/codesentinel)
 
 ### Tech Stack
 
-[![React Badge](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
+[![React Badge](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
 [![Python Badge](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![FastAPI Badge](https://img.shields.io/badge/FastAPI-0.100-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![FastAPI Badge](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![MongoDB Badge](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://mongodb.com)
 [![Groq Badge](https://img.shields.io/badge/Groq-LLaMA3-8B5CF6?style=for-the-badge)](https://groq.com)
 [![GitHub Badge](https://img.shields.io/badge/GitHub-API-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/api)
@@ -24,20 +24,20 @@
 
 ---
 
-> **Paste a GitHub repo URL. Get an instant AI-powered security audit. Find vulnerabilities before hackers do.**
+> **Submit a public GitHub repository and receive an AI-assisted code security review with categorized findings and remediation suggestions.**
 
 ---
 
 ## Executive Summary
 
-CodeSentinel is a full-stack, production-grade security analysis platform that provides automated vulnerability detection and risk assessment for public GitHub repositories. Leveraging advanced AI models (Groq LLaMA3-70B), the platform delivers comprehensive security audits in under 2 minutes, identifying critical vulnerabilities, security misconfigurations, and code quality issues across 15+ programming languages.
+CodeSentinel is a full-stack application that analyzes source files from public GitHub repositories and uses a Groq-hosted language model to produce AI-assisted security findings. It combines a React frontend, FastAPI backend, GitHub API integration, and MongoDB persistence to present scan results, severity classifications, and remediation suggestions. Results should be reviewed by a developer or security professional; AI-generated findings can be incomplete or incorrect.
 
 ### Key Value Proposition
 
-- Instant, enterprise-grade security audits at zero infrastructure cost
-- AI-powered analysis covering 10+ vulnerability classes
-- Actionable remediation guidance with code examples
-- Professional security dashboard with real-time risk scoring
+- Repository file retrieval through the GitHub API
+- LLM-assisted review of supported source and configuration files
+- Severity-based findings and remediation suggestions
+- Scan history and dashboard views backed by MongoDB
 
 ---
 
@@ -93,7 +93,7 @@ GitHub Repository -> AI Analysis Engine -> Risk Scoring -> Security Report
 ### Core Components
 
 1. GitHub API integration for repository traversal
-2. Multi-language code analysis powered by Groq LLaMA3-70B
+2. Multi-language code analysis powered by Groq-hosted LLM
 3. Machine learning-based risk scoring algorithm
 4. Professional security dashboard with real-time insights
 5. Role-based access control with JWT authentication
@@ -118,7 +118,7 @@ GitHub Repository -> AI Analysis Engine -> Risk Scoring -> Security Report
 
 ### AI-Powered Analysis
 
-- **Groq LLaMA3-70B Model** - Free tier with enterprise performance
+- **Groq-hosted LLM** - Free tier with enterprise performance
 - **Language-Specific Detection** - Custom analysis rules per programming language
 - **10+ Vulnerability Classes** - Comprehensive threat coverage
 - **Remediation Guidance** - Plain-English explanations with code-level fixes
@@ -196,11 +196,11 @@ Supported languages and file types:
 
 | Service | Purpose | Tier | Cost |
 |---------|---------|------|------|
-| **Vercel** | Frontend + Backend hosting | Free | $0/month |
-| **MongoDB Atlas** | Cloud database | M0 (Shared) | $0/month |
+| **Vercel** | Frontend hosting (deployment configuration dependent) | Varies | Varies |
+| **MongoDB Atlas** | Cloud database | Free/shared options available | Varies |
 | **GitHub API** | Repository data access | Public | $0/month |
-| **Groq API** | AI model inference | Free | $0/month |
-| **TOTAL** | - | - | **$0/month** |
+| **Groq API** | AI model inference | Plan-dependent | Varies |
+| **TOTAL** | - | - | **Depends on selected service plans** |
 
 ---
 
@@ -318,7 +318,7 @@ client/                                 (React + Vite Frontend)
     App.jsx                            (Router configuration)
     main.jsx                           (React entry point)
     index.css                          (Tailwind CSS imports)
-  .env
+  .env (create locally; do not commit)
   vite.config.js
   package.json
 
@@ -400,7 +400,7 @@ pip install -r requirements.txt
 
 #### Configure Environment Variables
 
-Create `server/.env`:
+Copy `server/.env.example` to `server/.env` and replace every placeholder with your own values:
 
 ```env
 PORT=8000
@@ -442,7 +442,7 @@ npm install
 
 #### Configure Environment Variables
 
-Create `client/.env`:
+Copy `client/.env.example` to `client/.env`:
 
 ```env
 VITE_API_URL=http://localhost:8000/api
@@ -749,14 +749,13 @@ The above copyright notice and this permission notice shall be included in all c
 
 **Farhan Naeem**
 
-BS Computer Science Student | Full Stack Developer | AI Enthusiast | Security Advocate
+AI Engineer | Generative AI & LLM Applications | Python & FastAPI
 
 - GitHub: https://github.com/farhannaeem00
 - LinkedIn: https://linkedin.com/in/farhannaeem00
-- Twitter: https://twitter.com/farhannaeem00
 
 ---
 
-**CodeSentinel — Securing Code Through Intelligent Analysis**
+**CodeSentinel — AI-assisted code security analysis.**
 
-Made with dedication for the Developer Community
+> This project is an educational and developer-assistance tool, not a substitute for professional security testing, static analysis, dependency scanning, or a formal security audit.
